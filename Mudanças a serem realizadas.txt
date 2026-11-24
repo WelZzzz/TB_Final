@@ -1,0 +1,12 @@
+/* MUDANÇAS A SEREM FEITAS */
+
+1- Trocar a palavra folego por energia;
+2- Tela de desistencia não volta para o menu;
+3- Energia fica negativa, mudar a logica;
+
+-> Melhorias
+
+1- Trocar os icones dos objetos e personagens;
+2- Realizar um evento que volta ao inicio e some;
+3- Colocar efeitos sonoros
+4- Melhorar a formatação dos textos e fonte de apresentação;
