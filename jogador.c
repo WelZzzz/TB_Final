@@ -24,4 +24,4 @@ void moverJogador(int *linha, int *coluna, int comando){
             break;
 
     }
-};
+}

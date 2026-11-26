@@ -1,12 +1,23 @@
 /* MUDANÇAS A SEREM FEITAS */
 
-1- Trocar a palavra folego por energia;
-2- Tela de desistencia não volta para o menu;
-3- Energia fica negativa, mudar a logica;
+1- Trocar a palavra folego por energia; -Resolvido
+2- Tela de desistencia não volta para o menu; -Resolvido
+/*Se o Q passar a voltar ao menu, esse teste deixa de valer exatamente como está escrito. 
+Por isso, a solução recomendada é acrescentar uma tecla nova M*/
+3- Energia fica negativa, mudar a logica; -Resolvido
 
 -> Melhorias
 
-1- Trocar os icones dos objetos e personagens;
-2- Realizar um evento que volta ao inicio e some;
-3- Colocar efeitos sonoros
-4- Melhorar a formatação dos textos e fonte de apresentação;
+1- Trocar os icones dos objetos e personagens; -Resolvido
+2- Colocar efeitos sonoros;
+3- Melhorar a formatação dos textos e fonte de apresentação; - Revisar
+	-Tela "Como Jogar" desalinhada e incompleta;
+	-Cores fora da paleta
+
+-> Corrigir
+1- O evento especial continua depois que a partida acaba;
+	-A mensagem do evento não diz o que aconteceu;
+	-A janela não volta para origem depois do evento;*
+2- A legenda fala de letras que não aparecem mais;
+	-Trocar para imgens;
+

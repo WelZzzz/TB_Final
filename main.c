@@ -4,11 +4,12 @@
 #include <stdio.h>
 #include <string.h>
 #include "raylib.h"
+#include "visual.h"
 #include "jogo.h"
 
 #define MAPA1 "mapa1.txt"
 
-typedef enum { TELA_MENU, TELA_INSTRUCOES, TELA_JOGO, TELA_FIM, TELA_SAIR} Tela;
+typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_JOGO, TELA_FIM, TELA_SAIR} Tela;
 
 //Prototipos das funcoes
 void showMainMenu(void);
@@ -38,6 +39,7 @@ int main(void){
     InitWindow(larguraJanela(&jogo), alturaJanela(&jogo), "Expedicao na Ilha dos Algoritmos");
     SetTargetFPS(60);
     SetExitKey(KEY_NULL); // Desabilita a tecla de saída padrão (ESC)
+    carregarVisual(); // Inicializar fonte 
 
     // Loop principal do jogo
     while (!WindowShouldClose() && telaAtual != TELA_SAIR){
@@ -80,12 +82,6 @@ int main(void){
                 if (resultado != EM_ANDAMENTO) {
                     telaAtual = TELA_FIM; // Vai para a tela de fim de jogo
                 }
-                /*else if(telaAtual == TELA_JOGO){
-                    DrawText(TextFormat("Linhas: %d | Colunas: %d", jogo.linhas, jogo.colunas), 40, 80, 20, BLACK);
-                    DrawText(TextFormat("Energia: %d | Cristais minimos: %d", jogo.energia, jogo.minimoCristais), 40, 110, 20, BLACK);
-                    DrawText(TextFormat("Jogador em: linha %d, coluna %d", jogo.linhaJ, jogo.colunaJ), 40, 140, 20, BLACK);
-                    DrawText("Q = voltar ao menu", 40, 200, 20, DARKGRAY);
-                }*/
                 break;
             case TELA_FIM:
                 if (tecla == KEY_R){
@@ -96,7 +92,10 @@ int main(void){
                         erroMapa = 1; // Sinaliza que houve um erro ao carregar o mapa
                         telaAtual = TELA_SAIR; // Sai do jogo se não conseguir carregar o mapa
                     }    
-                } else if (tecla == KEY_Q) { // Tecla 'Q' pressionada
+                }else if (tecla == KEY_M){ 
+                    telaAtual = TELA_MENU; // Volta ao Menu Inicial
+                } 
+                else if (tecla == KEY_Q) { 
                     telaAtual = TELA_SAIR; // Sai do jogo
                 }
                 break;
@@ -110,7 +109,8 @@ int main(void){
 
         // Desenha a tela principal do jogo
         BeginDrawing();
-        ClearBackground(WHITE);
+        ClearBackground(COR_FUNDO);
+
         if (telaAtual == TELA_MENU) {
             showMainMenu();
         } else if (telaAtual == TELA_INSTRUCOES) {
@@ -123,6 +123,7 @@ int main(void){
         EndDrawing();
     }
 
+    liberarVisual(); // Fecha a fonte
     CloseWindow(); // Fecha a janela e limpa recursos
     
     //Mensagem de erro caso o mapa não tenha sido carregado corretamente
@@ -135,63 +136,36 @@ int main(void){
 }
 
 void showMainMenu(void) {
-    DrawText("Expedicao na Ilha dos Algoritmos", 40, 80, 32, DARKBLUE);
-    DrawText("1. Iniciar Jogo",  40, 180, 24, BLACK);
-    DrawText("2. Como Jogar",    40, 220, 24, BLACK);
-    DrawText("3. Sair",   40, 260, 24, BLACK);
+    escreverCentro("Expedicao na Ilha dos Algoritmos", 80, 32, COR_TITULO);
+    escreverCentro("1. Iniciar Jogo", 180, 24, COR_TEXTO);
+    escreverCentro("2. Como Jogar", 220, 24, COR_TEXTO);
+    escreverCentro("3. Sair", 260, 24, COR_TEXTO);
 }
 
 void showFinalCredits(void) {
-    DrawText("OBRIGADO POR JOGAR!", 40, 80, 32, DARKGREEN);
-    DrawText("Voce completou todos os niveis!", 40, 150, 22, BLACK);
-    DrawText("Este jogo foi desenvolvido para fins educacionais.", 40, 210, 20, BLACK);
-    DrawText("Programado por WelZzz e FabioRaupp323.", 40, 240, 20, BLACK);
-    DrawText("Pressione qualquer tecla para voltar ao menu...", 40, 320, 20, DARKGRAY);
+    escreverCentro("OBRIGADO POR JOGAR!", 80, 32, DARKGREEN);
+    escrever("Voce completou todos os niveis!", 40, 150, 22, COR_TEXTO);
+    escrever("Este jogo foi desenvolvido para fins educacionais.", 40, 210, 20, COR_TEXTO);
+    escrever("Programado por WelZzz e FabioRaupp323.", 40, 240, 20, COR_TEXTO);
+    escrever("Pressione qualquer tecla para voltar ao menu...", 40, 320, 20, COR_DICA);
 }
 
 void showInstructions(void) {
-    DrawText("Como Jogar", 40, 60, 32, DARKBLUE);
-    DrawText("Use W, A, S, D ou as setas para se mover pelo mapa.", 40, 130, 20, BLACK);
-    DrawText("W = cima        Seta para cima",     40, 180, 20, BLACK);
-    DrawText("A = esquerda    Seta para esquerda", 40, 210, 20, BLACK);
-    DrawText("S = baixo       Seta para baixo",    40, 240, 20, BLACK);
-    DrawText("D = direita     Seta para direita",  40, 270, 20, BLACK);
-    DrawText("Colete os cristais necessarios para avancar.", 40, 320, 20, BLACK);
-    DrawText("Pressione Q para voltar ao menu...", 40, 380, 20, DARKGRAY);
+    escreverCentro("Como Jogar", 60, 32, COR_TITULO);
+    escrever("Use W, A, S, D ou as setas para se mover pelo mapa.", 40, 130, 20, COR_TEXTO);
+    escrever("W=cima                   Seta para cima",     40, 180, 20, COR_TEXTO);
+    escrever("A=esquerda       Seta para esquerda", 40, 210, 20, COR_TEXTO);
+    escrever("S=baixo                Seta para baixo",    40, 240, 20, COR_TEXTO);
+    escrever("D=direita          Seta para direita",  40, 270, 20, COR_TEXTO);
+    escrever("Colete os cristais necessarios para avancar.", 40, 320, 20, COR_TEXTO);
+    escrever("Pressione Q para voltar ao menu...", 40, 380, 20, COR_DICA);
 }
 
 void showGameOverScreen(void) {
-    DrawText("GAME OVER", 40, 80, 32, MAROON);
-    DrawText("Voce gastou todas as energias.", 40, 150, 22, BLACK);
-    DrawText("Pressione qualquer tecla para continuar...", 40, 220, 20, DARKGRAY);
+    escreverCentro("GAME OVER", 80, 32, COR_MENSAGEM);
+    escrever("Voce gastou toda a energia.", 40, 150, 22, COR_TEXTO);
+    escrever("Pressione qualquer tecla para continuar...", 40, 220, 20, COR_DICA);
 }
- 
-/*void iniciarJogo(void){
-    Jogo jogo;
-
-    if (!carregarMapa(MAPA1, &jogo)) {
-        printf("========================================\n");
-        printf("Erro ao carregar o mapa do jogo.\n");
-        printf("Certifique-se de que o arquivo '%s' existe e esta no diretorio correto.\n\n", MAPA1);
-        printf("========================================\n");
-        printf("Pressione 'Q' para voltar ao menu...\n");
-        _getch();
-        return;
-    }
-    
-    printf("========================================\n");
-    printf("     Mapa carregado com sucesso!\n");
-    printf("========================================\n");
-    _getch();
-        
-    printf("Linhas: %d | Colunas: %d\n", jogo.linhas, jogo.colunas);
-    printf("Energia %d | Cristais Minimos: %d\n", jogo.energia, jogo.minimoCristais);
-        jogo.energia = 35; //energia inicial do jogador
-        jogo.minimoCristais = 3; //minimo de cristais para vencer
-    
-    _getch();
-
-}*/
 
 void processarTurno(Jogo *j, int tecla, int *resultado){
     j->mensagem[0] = '\0'; // Limpa a mensagem

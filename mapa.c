@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <raylib.h>
+#include "visual.h"
 #include "jogo.h"
 
 /* Le o arquivo do mapa, valida e preenche a struct Jogo.
  Retorna 1 se deu certo; 0 se houve erro (o motivo fica em j->mensagem).*/
 
+// Função realiza a confecção do mapa 
 int carregarMapa(const char *nomeArquivo, Jogo *j){
     FILE *arquivo;
     char linha[128];   // Maior que MAX_COLUNAS: linha comprida demais eh detectada
@@ -113,6 +115,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j){
     return 1;
 }
 
+// Função movimento do jogador
 int movimentoValido(Jogo *j, int comando){
     int novaLinha = (*j).linhaJ;
     int novaColuna = (*j).colunaJ;
@@ -169,72 +172,88 @@ int alturaJanela(Jogo *j){
 
 // Escreve um texto centralizado dentro de uma casa.
 static void escreverNaCasa(const char *texto, int x, int y, Color cor){
-    int largura = MeasureText(texto, 20);
-    DrawText(texto, x + (TAM_CASA - largura) / 2, y + (TAM_CASA - 20) / 2, 20, cor);
+    int largura = larguraTexto(texto, 20);
+    escrever(texto, x + (TAM_CASA - largura) / 2, y + (TAM_CASA - 20) / 2, 20, cor);
 }
 
 // Converte um simbolo da matriz em forma + cor.
 static void desenharCasa(char simbolo, int x, int y){
     int lado = TAM_CASA - 2;   // deixa uma linha entre as casas
 
+    // Piso em todas as casas; o icone(imagen) sobrepoem a casa
+    DrawRectangle(x, y, lado, lado, LIGHTGRAY);
+
     switch (simbolo) {
         case '#':
-            DrawRectangle(x, y, lado, lado, DARKGRAY);
+            if (!desenharIcone(ICONE_PAREDE, x, y, lado)) {
+                DrawRectangle(x, y, lado, lado, DARKGRAY);
+            }
             break;
         case 'C':
-            DrawRectangle(x, y, lado, lado, LIGHTGRAY);   // piso
-            DrawCircle(x + TAM_CASA / 2, y + TAM_CASA / 2, TAM_CASA / 3, GOLD);
+            if (!desenharIcone(ICONE_CRISTAL, x, y, lado)) {
+                DrawCircle(x + TAM_CASA / 2, y + TAM_CASA / 2, TAM_CASA / 3, GOLD);
+            }
             break;
         case 'R':
-            DrawRectangle(x, y, lado, lado, DARKGREEN);
-            escreverNaCasa("+", x, y, WHITE);
+            if (!desenharIcone(ICONE_RECUPERACAO, x, y, lado)) {
+                DrawRectangle(x, y, lado, lado, DARKGREEN);
+                escreverNaCasa("+", x, y, WHITE);
+            }
             break;
         case 'A':
-            DrawRectangle(x, y, lado, lado, RED);
-            escreverNaCasa("!", x, y, WHITE);
+            if (!desenharIcone(ICONE_ARMADILHA, x, y, lado)) {
+                DrawRectangle(x, y, lado, lado, RED);
+                escreverNaCasa("!", x, y, WHITE);
+            }
             break;
         case 'E':
-            DrawRectangle(x, y, lado, lado, PURPLE);
-            escreverNaCasa("?", x, y, WHITE);
+            if (!desenharIcone(ICONE_EVENTO, x, y, lado)) {
+                DrawRectangle(x, y, lado, lado, PURPLE);
+                escreverNaCasa("?", x, y, WHITE);
+            }
             break;
         case 'S':
-            DrawRectangle(x, y, lado, lado, BLUE);
-            escreverNaCasa("S", x, y, WHITE);
+            if (!desenharIcone(ICONE_SAIDA, x, y, lado)) {
+                DrawRectangle(x, y, lado, lado, BLUE);
+                escreverNaCasa("S", x, y, WHITE);
+            }
             break;
-        default:   // '.' caminho livre
-            DrawRectangle(x, y, lado, lado, LIGHTGRAY);
+        default:   // Piso
             break;
     }
 }
-
 /* Desenha o mapa, o jogador por cima e o painel de estado.
- Nao chama BeginDrawing/EndDrawing: quem faz isso e a main.*/
+ Nao chama BeginDrawing/EndDrawing e quem faz isso eh a main.*/
 
+// Tela do Jogo
 void desenharJogo(Jogo *j){
     int i, c, x, y, yPainel;
+    int xMapa = (GetScreenWidth() - j->colunas * TAM_CASA) / 2; // Realiza centralização de objetos 
 
     // O mapa, casa por casa
     for (i = 0; i < j->linhas; i++) {
         for (c = 0; c < j->colunas; c++) {
-            x = MARGEM + c * TAM_CASA;
-            y = MARGEM + i * TAM_CASA;
+            x = xMapa + c * TAM_CASA;
+            y = MARGEM  + i * TAM_CASA;
             desenharCasa(j->mapa[i][c], x, y);
         }
     }
 
     // O jogador POR CIMA, sem alterar a matriz
-    x = MARGEM + j->colunaJ * TAM_CASA;
+    x = xMapa + j->colunaJ * TAM_CASA;      // Calcula a posição do jogador 
     y = MARGEM + j->linhaJ * TAM_CASA;
-    DrawRectangle(x, y, TAM_CASA - 2, TAM_CASA - 2, MAGENTA);
-    escreverNaCasa("P", x, y, WHITE);
+    if (!desenharIcone(ICONE_JOGADOR, x, y, TAM_CASA - 2)) {   // Desenha
+        DrawRectangle(x, y, TAM_CASA - 2, TAM_CASA - 2, MAGENTA);
+        escreverNaCasa("P", x, y, WHITE);
+    }
 
     // Painel de estado (R7) abaixo do mapa
     yPainel = MARGEM + j->linhas * TAM_CASA + 10;
-    DrawText(TextFormat("Folego: %d   Cristais: %d/%d   Turnos: %d",
+    escreverCentro(TextFormat("Energia: %d   Cristais: %d/%d   Turnos: %d",
                         j->energia, j->cristais, j->minimoCristais, j->turnos),
-             MARGEM, yPainel, 20, BLACK);
-    DrawText(j->mensagem, MARGEM, yPainel + 26, 20, MAROON);
-    DrawText("Setas ou WASD: mover   Q: desistir", MARGEM, yPainel + 56, 16, DARKGRAY);
-    DrawText("Legenda: P jogador  # parede  C cristal  S saida", MARGEM, yPainel + 80, 16, DARKGRAY);
-    DrawText("R +energia  A armadilha  E evento", MARGEM, yPainel + 100, 16, DARKGRAY);
+             yPainel, 20, COR_TEXTO);
+    escrever(j->mensagem, MARGEM, yPainel + 26, 20, MAROON);
+    escrever("Setas ou WASD: mover   Q: desistir", MARGEM, yPainel + 56, 16, COR_DICA);
+    escrever("Legenda: P jogador  # parede  C cristal  S saida", MARGEM, yPainel + 80, 16, COR_DICA);
+    escrever("R +energia  A armadilha  E evento", MARGEM, yPainel + 100, 16, COR_DICA);
 }

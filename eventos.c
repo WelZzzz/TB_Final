@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include <stdio.h>
+#include "visual.h"
 #include "jogo.h"
 
 /* Processa a casa atual do jogador, verificando se há um cristal, armadilha ou evento especial.*/
@@ -52,21 +53,21 @@ void desenharFimDeJogo(Jogo *j, int resultado){
 
     // Resultado da partida
     if (resultado == VITORIA) {
-        DrawText("VITORIA! Voce escapou da ilha.", MARGEM, y, 28, DARKGREEN);
+        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, DARKGREEN);
     } else if (resultado == DERROTA) {
-        DrawText("DERROTA - seu folego acabou.", MARGEM, y, 28, MAROON);
+        escreverCentro("DERROTA - sua energia acabou.", y, 28, MAROON);
     } else {
-        DrawText("DESISTENCIA - voce abandonou a expedicao.", MARGEM, y, 24, DARKBLUE);
+        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, DARKBLUE);
     }
 
     // Resumo
-    DrawText(TextFormat("Cristais: %d (minimo exigido: %d)", (*j).cristais, (*j).minimoCristais),
-             MARGEM, y + 60, 20, BLACK);
-    DrawText(TextFormat("Turnos: %d", (*j).turnos), MARGEM, y + 90, 20, BLACK);
-    DrawText(TextFormat("Folego restante: %d", (*j).energia), MARGEM, y + 120, 20, BLACK);
+    escrever(TextFormat("Cristais: %d (min: %d)", (*j).cristais, (*j).minimoCristais),
+             MARGEM, y + 60, 20, COR_TEXTO);
+    escrever(TextFormat("Turnos: %d", (*j).turnos), MARGEM, y + 90, 20, COR_TEXTO);
+    escrever(TextFormat("Energia: %d", (*j).energia), MARGEM, y + 120, 20, COR_TEXTO);
 
     // Menu (as teclas R/Q sao tratadas no case TELA_FIM da main)
-    DrawText("[R] Jogar novamente     [Q] Sair", MARGEM, y + 180, 20, RED);
+    escrever("[R] Jogar novamente   [M]Menu Inicial    [Q] Sair", MARGEM, y + 180, 20, COR_DESTAQUE);
 }
 
 void iniciarEventoEspecial(Jogo *j) {

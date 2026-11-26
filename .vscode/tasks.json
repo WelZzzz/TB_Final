@@ -13,6 +13,7 @@
                 "${workspaceFolder}/mapa.c",
                 "${workspaceFolder}/jogador.c",
                 "${workspaceFolder}/eventos.c",
+                "${workspaceFolder}/visual.c",
                 "-o",
                 "${workspaceFolder}/output/main.exe",
                 "-I",
@@ -22,7 +23,7 @@
                 "-lraylib",
                 "-lopengl32",
                 "-lgdi32",
-                "-lwinmm"
+                "-lwinmm",
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
