@@ -39,6 +39,7 @@ typedef struct {
     int eventoEspecialAtivo; // Flag para indicar se o evento especial está ativo
     double inicioEventoEspecial; // Tempo de início do evento especial
     float posicaoXJanela, posicaoYJanela; // Posição da janela para o evento especial
+    int posicaoOriginalX, posicaoOriginalY; // Posição original da janela antes do evento especial
     float velocidadeX, velocidadeY; // Velocidade de movimento da janela no evento especial
 } Jogo;
 
@@ -58,5 +59,6 @@ void desenharFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
 void iniciarEventoEspecial(Jogo *j);
 void atualizarEventoEspecial(Jogo *j);
+void finalizarEventoEspecial(Jogo *j);
 
 #endif

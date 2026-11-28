@@ -31,7 +31,7 @@ void processarCasa(Jogo *j){
         case 'E': // Evento especial, faz a janela do jogo começar a se mover pela tela por 10 segundos
             iniciarEventoEspecial(j);
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
-            snprintf((*j).mensagem, TAM_MSG, "Evento especial encontrado!");
+            snprintf((*j).mensagem, TAM_MSG, "Tremor! A janela fugiu do controle!");
             break;
     }
 }
@@ -75,6 +75,8 @@ void iniciarEventoEspecial(Jogo *j) {
 
     j->posicaoXJanela = GetWindowPosition().x; // Posição inicial da janela no eixo X
     j->posicaoYJanela = GetWindowPosition().y; // Posição inicial da janela no eixo Y
+    j->posicaoOriginalX = j->posicaoXJanela; // Guarda a posição original da janela no eixo X
+    j->posicaoOriginalY = j->posicaoYJanela; // Guarda a posição original da janela no eixo Y
     j->velocidadeX = VELOCIDADE_JANELA; // Velocidade de movimento da janela no eixo X
     j->velocidadeY = VELOCIDADE_JANELA; // Velocidade de movimento da janela no eixo Y
     j->inicioEventoEspecial = GetTime(); // Marca o tempo de início do evento especial
@@ -83,7 +85,7 @@ void iniciarEventoEspecial(Jogo *j) {
 
 void atualizarEventoEspecial(Jogo *j) {
     if (GetTime() - j->inicioEventoEspecial >= DURACAO_EVENTO) {
-        j->eventoEspecialAtivo = 0; // Para o evento especial após a duração definida
+        finalizarEventoEspecial(j);
         return;
     }
 
@@ -111,4 +113,9 @@ void atualizarEventoEspecial(Jogo *j) {
     }
 
     SetWindowPosition((int)j->posicaoXJanela, (int)j->posicaoYJanela); // Atualiza a posição da janela
+}
+
+void finalizarEventoEspecial(Jogo *j) {
+    j->eventoEspecialAtivo = 0; // Desativa o evento especial
+    SetWindowPosition(j->posicaoOriginalX, j->posicaoOriginalY); // Retorna a janela para a posição original
 }

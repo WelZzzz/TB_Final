@@ -80,6 +80,7 @@ int main(void){
                     processarTurno(&jogo, tecla, &resultado);
                 }
                 if (resultado != EM_ANDAMENTO) {
+                    finalizarEventoEspecial(&jogo); // Garante que o evento especial seja finalizado ao final do jogo
                     telaAtual = TELA_FIM; // Vai para a tela de fim de jogo
                 }
                 break;
