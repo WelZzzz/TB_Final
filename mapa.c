@@ -291,3 +291,13 @@ void desenharJogo(Jogo *j){
     // Legenda
     desenharLegenda(j, yPainel + 80);
 }
+
+void centralizaJanela(Jogo *j) {
+    int monitorAtual = GetCurrentMonitor(); // Obtém o monitor atual
+    int larguraMonitor = GetMonitorWidth(monitorAtual); // Largura do monitor atual
+    int alturaMonitor = GetMonitorHeight(monitorAtual); // Altura do monitor atual
+    float monitorStartX = GetMonitorPosition(monitorAtual).x;  // Posição inicial do monitor no eixo X
+    float monitorStartY = GetMonitorPosition(monitorAtual).y;  // Posição inicial do monitor no eixo Y
+
+    SetWindowPosition((int)(monitorStartX + (larguraMonitor - larguraJanela(j)) / 2), (int)(monitorStartY + (alturaMonitor - alturaJanela(j)) / 2)); // Centraliza a janela na tela
+}

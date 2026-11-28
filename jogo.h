@@ -49,6 +49,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j); // 1 = ok, 0 = erro
 int movimentoValido(Jogo *j, int comando);
 int larguraJanela(Jogo *j);
 int alturaJanela(Jogo *j);
+void centralizaJanela(Jogo *j);
 
 /* jogador.c */
 void moverJogador(int *linha, int *coluna, int comando);
