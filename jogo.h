@@ -9,7 +9,7 @@
 #define TAM_MSG 80
 #define TAM_CASA 28
 #define MARGEM 20
-#define ALTURA_PAINEL 130
+#define ALTURA_PAINEL 170
 #define LARGURA_MINIMA 640
 #define ALTURA_MINIMA 440
 
