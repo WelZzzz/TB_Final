@@ -7,7 +7,7 @@
 #include "visual.h"
 #include "jogo.h"
 
-#define MAPA1 "mapa1.txt"
+#define MAPA1 "mapa2.txt"
 
 typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_JOGO, TELA_FIM, TELA_SAIR} Tela;
 

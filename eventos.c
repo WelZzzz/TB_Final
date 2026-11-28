@@ -73,6 +73,10 @@ void desenharFimDeJogo(Jogo *j, int resultado){
 void iniciarEventoEspecial(Jogo *j) {
     SetWindowSize(larguraJanela(j), alturaJanela(j)); // Ajusta o tamanho da janela para o tamanho do jogo
 
+    if (j->eventoEspecialAtivo) {
+        j->inicioEventoEspecial = GetTime(); // Se o evento especial já estiver ativo, apenas reinicia o tempo
+        return;
+    }
     j->posicaoXJanela = GetWindowPosition().x; // Posição inicial da janela no eixo X
     j->posicaoYJanela = GetWindowPosition().y; // Posição inicial da janela no eixo Y
     j->posicaoOriginalX = j->posicaoXJanela; // Guarda a posição original da janela no eixo X
@@ -117,5 +121,5 @@ void atualizarEventoEspecial(Jogo *j) {
 
 void finalizarEventoEspecial(Jogo *j) {
     j->eventoEspecialAtivo = 0; // Desativa o evento especial
-    SetWindowPosition(j->posicaoOriginalX, j->posicaoOriginalY); // Retorna a janela para a posição original
+    SetWindowPosition(j->posicaoOriginalX, j->posicaoOriginalY - 27); // Retorna a janela para a posição original, 27 é a altura da barra de título da janela, sem esse valor, a janela ficaria um pouco abaixo da posição original, pois a barra de título ocupa espaço na tela.
 }
