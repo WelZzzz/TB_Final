@@ -225,6 +225,15 @@ static void desenharCasa(char simbolo, int x, int y){
 /* Desenha o mapa, o jogador por cima e o painel de estado.
  Nao chama BeginDrawing/EndDrawing e quem faz isso eh a main.*/
 
+// Função para indicar legenda do Jogo
+static int itemLegenda(Icone icone, const char *letra, const char *nome, int x, int y){
+    if(!desenharIcone(icone, x, y, 18)){
+        escrever(letra, x + 4, y, 16, COR_TEXTO); //Se não apresentar imagem mostra legenda de letras
+    }
+    escrever(nome, x + 22, y + 1, 16, COR_DICA);
+    return x + 22 + larguraTexto(nome, 16) + 16;
+}
+
 // Tela do Jogo
 void desenharJogo(Jogo *j){
     int i, c, x, y, yPainel;
@@ -247,13 +256,20 @@ void desenharJogo(Jogo *j){
         escreverNaCasa("P", x, y, WHITE);
     }
 
-    // Painel de estado (R7) abaixo do mapa
+    // Painel de estado abaixo do mapa
     yPainel = MARGEM + j->linhas * TAM_CASA + 10;
     escreverCentro(TextFormat("Energia: %d   Cristais: %d/%d   Turnos: %d",
                         j->energia, j->cristais, j->minimoCristais, j->turnos),
              yPainel, 20, COR_TEXTO);
     escrever(j->mensagem, MARGEM, yPainel + 26, 20, MAROON);
     escrever("Setas ou WASD: mover   Q: desistir", MARGEM, yPainel + 56, 16, COR_DICA);
-    escrever("Legenda: P jogador  # parede  C cristal  S saida", MARGEM, yPainel + 80, 16, COR_DICA);
-    escrever("R +energia  A armadilha  E evento", MARGEM, yPainel + 100, 16, COR_DICA);
+    x = MARGEM;
+    x = itemLegenda(ICONE_JOGADOR, "P", "Jogador", x, yPainel + 80); // Cada chamada desenha um item e
+    x = itemLegenda(ICONE_PAREDE,  "#", "Parede",  x, yPainel + 80); // devolve onde o proximo começa
+    x = itemLegenda(ICONE_CRISTAL, "C", "Cristal", x, yPainel + 80);
+    x = itemLegenda(ICONE_SAIDA,   "S", "Saida",   x, yPainel + 80);
+    x = MARGEM;
+    x = itemLegenda(ICONE_RECUPERACAO, "R", "+Energia",  x, yPainel + 104);
+    x = itemLegenda(ICONE_ARMADILHA,   "A", "Armadilha", x, yPainel + 104);
+    x = itemLegenda(ICONE_EVENTO,      "E", "Evento",    x, yPainel + 104);
 }

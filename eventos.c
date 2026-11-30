@@ -53,11 +53,11 @@ void desenharFimDeJogo(Jogo *j, int resultado){
 
     // Resultado da partida
     if (resultado == VITORIA) {
-        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, DARKGREEN);
+        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, COR_TITULO);
     } else if (resultado == DERROTA) {
-        escreverCentro("DERROTA - sua energia acabou.", y, 28, MAROON);
+        escreverCentro("DERROTA - sua energia acabou.", y, 28, COR_MENSAGEM);
     } else {
-        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, DARKBLUE);
+        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, COR_TEXTO);
     }
 
     // Resumo

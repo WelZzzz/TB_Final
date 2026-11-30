@@ -67,7 +67,7 @@ int main(void){
                 break;
 
             case TELA_INSTRUCOES:
-                if (tecla == KEY_Q) { // Tecla 'Q' pressionada
+                if (tecla == KEY_M) { // Tecla 'M' pressionada
                     telaAtual = TELA_MENU; // Volta para o menu
                 }
                 break;
@@ -151,14 +151,16 @@ void showFinalCredits(void) {
 }
 
 void showInstructions(void) {
-    escreverCentro("Como Jogar", 60, 32, COR_TITULO);
-    escrever("Use W, A, S, D ou as setas para se mover pelo mapa.", 40, 130, 20, COR_TEXTO);
-    escrever("W=cima                   Seta para cima",     40, 180, 20, COR_TEXTO);
-    escrever("A=esquerda       Seta para esquerda", 40, 210, 20, COR_TEXTO);
-    escrever("S=baixo                Seta para baixo",    40, 240, 20, COR_TEXTO);
-    escrever("D=direita          Seta para direita",  40, 270, 20, COR_TEXTO);
-    escrever("Colete os cristais necessarios para avancar.", 40, 320, 20, COR_TEXTO);
-    escrever("Pressione Q para voltar ao menu...", 40, 380, 20, COR_DICA);
+    escreverCentro("Como Jogar", 40, 32, COR_TITULO);
+    escrever("Mover:",     60, 100, 20, COR_TITULO);
+    escrever("W ou Seta Cima",      60, 130, 18, COR_TEXTO);   escrever("A ou Seta Esquerda", 320, 130, 18, COR_TEXTO);
+    escrever("S ou Seta Baixo",     60, 155, 18, COR_TEXTO);   escrever("D ou Seta Direita",  320, 155, 18, COR_TEXTO);
+    escrever("Objetivo:",  60, 195, 20, COR_TITULO);
+    escrever("Colete os cristais e chegue a saida", 60, 225, 18, COR_TEXTO);
+    escrever("antes de a energia acabar.",          60, 250, 18, COR_TEXTO);
+    escrever("Cada passo gasta 1 de energia.",      60, 275, 18, COR_TEXTO);
+    escrever("Q durante o jogo: desistir",          60, 315, 18, COR_TEXTO);
+    escreverCentro("Pressione M para voltar ao menu", 390, 18, COR_DICA);
 }
 
 void showGameOverScreen(void) {
