@@ -9,7 +9,7 @@
 #define TAM_MSG 80
 #define TAM_CASA 28
 #define MARGEM 20
-#define ALTURA_PAINEL 130
+#define ALTURA_PAINEL 170
 #define LARGURA_MINIMA 640
 #define ALTURA_MINIMA 440
 
@@ -39,6 +39,7 @@ typedef struct {
     int eventoEspecialAtivo; // Flag para indicar se o evento especial está ativo
     double inicioEventoEspecial; // Tempo de início do evento especial
     float posicaoXJanela, posicaoYJanela; // Posição da janela para o evento especial
+    int posicaoOriginalX, posicaoOriginalY; // Posição original da janela antes do evento especial
     float velocidadeX, velocidadeY; // Velocidade de movimento da janela no evento especial
 } Jogo;
 
@@ -48,6 +49,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j); // 1 = ok, 0 = erro
 int movimentoValido(Jogo *j, int comando);
 int larguraJanela(Jogo *j);
 int alturaJanela(Jogo *j);
+void centralizaJanela(Jogo *j);
 
 /* jogador.c */
 void moverJogador(int *linha, int *coluna, int comando);
@@ -58,5 +60,6 @@ void desenharFimDeJogo(Jogo *j, int resultado);
 int chegouNaSaida(Jogo *j);
 void iniciarEventoEspecial(Jogo *j);
 void atualizarEventoEspecial(Jogo *j);
+void finalizarEventoEspecial(Jogo *j);
 
 #endif

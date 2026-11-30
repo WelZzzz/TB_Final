@@ -15,9 +15,9 @@ Por isso, a solução recomendada é acrescentar uma tecla nova M*/
 	-Cores fora da paleta
 
 -> Corrigir
-1- O evento especial continua depois que a partida acaba;
-	-A mensagem do evento não diz o que aconteceu;
-	-A janela não volta para origem depois do evento;*
-2- A legenda fala de letras que não aparecem mais;
-	-Trocar para imgens;
+1- O evento especial continua depois que a partida acaba; -Resolvido
+	-A mensagem do evento não diz o que aconteceu; -Resolvido
+	-A janela não volta para origem depois do evento;* -Resolvido
+2- A legenda fala de letras que não aparecem mais; -Resolvido
+	-Trocar para imgens; -Resolvido
 

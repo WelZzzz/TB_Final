@@ -8,12 +8,17 @@
 #include "jogo.h"
 #include "som.h"
 
-#define MAPA1 "mapa1.txt"
+// Variaveis globais para os mapas
+const char *mapas[] = {"../mapas/mapa1.txt", "../mapas/mapa2.txt"};
+const char *mapasTitulos[] = {"Mapa 1 (Facil)", "Mapa 2 (Dificil)"}; // Titulos correspondentes aos mapas, para exibição no menu
+int quantidadeMapas = sizeof(mapas) / sizeof(mapas[0]); // Calcula a quantidade de mapas disponíveis dividindo o número de valores no vetor pelo tamanho que cada ponteiro ocupa na memória
+int mapaAtual = 0; // comeca com o primeiro mapa selecionado
 
-typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_JOGO, TELA_FIM, TELA_SAIR} Tela;
+typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_SELECAO_MAPA,TELA_JOGO, TELA_FIM, TELA_SAIR} Tela;
 
 //Prototipos das funcoes
 void showMainMenu(void);
+void showMapSelection(void);
 void showFinalCredits(void);
 void showInstructions(void);
 void showGameOverScreen(void);
@@ -31,13 +36,14 @@ int main(void){
     Jogo jogo;
 
 
-    if (carregarMapa(MAPA1, &jogo) == 0) {
+    if (carregarMapa(mapas[mapaAtual], &jogo) == 0) {
         //Se o mapa não foi carregado corretamente, exibe uma mensagem de erro.
-        printf("Erro ao carregar %s: %s\n", MAPA1, jogo.mensagem);
+        printf("Erro ao carregar %s: %s\n", mapas[mapaAtual], jogo.mensagem);
 
         return 1;
     }
     InitWindow(larguraJanela(&jogo), alturaJanela(&jogo), "Expedicao na Ilha dos Algoritmos");
+    centralizaJanela(&jogo); // Centraliza a janela na tela do monitor atual
     SetTargetFPS(60);
     SetExitKey(KEY_NULL); // Desabilita a tecla de saída padrão (ESC)
     carregarVisual(); // Inicializa a fonte
@@ -52,19 +58,34 @@ int main(void){
         //Verifica a tela atual e realiza as ações correspondentes
         switch (telaAtual) {
             case TELA_MENU:
-                
                 if (tecla == KEY_ONE) { 
-                    if (novaPartida(&jogo)) {
-                        resultado = EM_ANDAMENTO;
-                        telaAtual = TELA_JOGO;
-                    }else{
-                        erroMapa = 1; // Sinaliza que houve um erro ao carregar o mapa
-                        telaAtual = TELA_SAIR; // Sai do jogo se não conseguir carregar o mapa
-                    }    
+                    telaAtual = TELA_SELECAO_MAPA; // Vai para a tela de seleção de mapa  
                 } else if (tecla == KEY_TWO) {
                     telaAtual = TELA_INSTRUCOES; // Vai para a tela de instruções
                 } else if (tecla == KEY_THREE || tecla == KEY_Q) { // Tecla '3' ou 'Q' pressionada
                     telaAtual = TELA_SAIR; // Sai do jogo
+                }
+                break;
+
+            case TELA_SELECAO_MAPA:
+                if (tecla == KEY_Q) {
+                    telaAtual = TELA_MENU; // Volta para o menu
+                } else {
+                    for (int i = 0; i < quantidadeMapas; i++){
+                        int teclaMapa = KEY_ONE + i; // Calcula a tecla correspondente ao mapa (KEY_ONE, KEY_TWO, etc.)
+
+                        if (tecla == teclaMapa) {
+                            mapaAtual = i; // Atualiza o mapa atual
+                            if (novaPartida(&jogo)) {
+                                resultado = EM_ANDAMENTO;
+                                telaAtual = TELA_JOGO; // Vai para a tela de jogo
+                            } else {
+                                erroMapa = 1; // Sinaliza que houve um erro ao carregar o mapa
+                                telaAtual = TELA_SAIR; // Sai do jogo se não conseguir carregar o mapa
+                            }
+                            break; // Sai do loop após selecionar o mapa
+                        }
+                    }   
                 }
                 break;
 
@@ -82,9 +103,11 @@ int main(void){
                     processarTurno(&jogo, tecla, &resultado);
                 }
                 if (resultado != EM_ANDAMENTO) {
+                    finalizarEventoEspecial(&jogo); // Garante que o evento especial seja finalizado ao final do jogo
                     telaAtual = TELA_FIM; // Vai para a tela de fim de jogo
                 }
                 break;
+
             case TELA_FIM:
                 if (tecla == KEY_R){
                     if (novaPartida(&jogo)) {
@@ -101,6 +124,7 @@ int main(void){
                     telaAtual = TELA_SAIR; // Sai do jogo
                 }
                 break;
+
             default:
                 break;
         }
@@ -115,6 +139,8 @@ int main(void){
 
         if (telaAtual == TELA_MENU) {
             showMainMenu();
+        } else if (telaAtual == TELA_SELECAO_MAPA) {
+            showMapSelection();
         } else if (telaAtual == TELA_INSTRUCOES) {
             showInstructions();
         } else if (telaAtual == TELA_JOGO) {
@@ -131,7 +157,7 @@ int main(void){
     
     //Mensagem de erro caso o mapa não tenha sido carregado corretamente
     if (erroMapa) {
-        printf("Erro ao carregar %s: %s\n", MAPA1, jogo.mensagem);
+        printf("Erro ao carregar %s: %s\n", mapas[mapaAtual], jogo.mensagem);
 
         return 1;
     }
@@ -143,6 +169,17 @@ void showMainMenu(void) {
     escreverCentro("1. Iniciar Jogo", 180, 24, COR_TEXTO);
     escreverCentro("2. Como Jogar", 220, 24, COR_TEXTO);
     escreverCentro("3. Sair", 260, 24, COR_TEXTO);
+}
+
+void showMapSelection(void) {
+    int i;
+
+    escreverCentro("Selecao de Mapa", 80, 32, COR_TITULO);
+    for (i = 0; i < quantidadeMapas; i++) {
+        escreverCentro(TextFormat("%d. %s", i + 1, mapasTitulos[i]), 180 + i * 40, 24, COR_TEXTO);
+    }
+    escrever("Pressione o numero do mapa desejado", 40, 300, 20, COR_DICA);
+    escrever("ou Q para voltar ao menu...", 40, 320, 20, COR_DICA);
 }
 
 void showFinalCredits(void) {
@@ -201,9 +238,12 @@ void processarTurno(Jogo *j, int tecla, int *resultado){
 int novaPartida(Jogo *j){
 
     // Erro ao carregar o mapa
-    if (!carregarMapa(MAPA1, j)){
+    if (!carregarMapa(mapas[mapaAtual], j)){
         return 0; 
     }
+    
+    SetWindowSize(larguraJanela(j), alturaJanela(j)); // Ajusta o tamanho da janela para o tamanho do mapa selecionado
+    centralizaJanela(j); // Centraliza a janela na tela do monitor atual
 
     j->cristais = 0; // Reinicia a contagem de cristais
     j->turnos = 0; // Reinicia a contagem de turnos
