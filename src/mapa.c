@@ -176,12 +176,9 @@ static void escreverNaCasa(const char *texto, int x, int y, Color cor){
     escrever(texto, x + (TAM_CASA - largura) / 2, y + (TAM_CASA - 20) / 2, 20, cor);
 }
 
-// Converte um simbolo da matriz em forma + cor.
-static void desenharCasa(char simbolo, int x, int y){
+// Desenha o icone correspondente ao simbolo na posicao (x,y) da tela.
+static void desenharSimbolo(char simbolo, int x, int y){
     int lado = TAM_CASA - 2;   // deixa uma linha entre as casas
-
-    // Piso em todas as casas; o icone(imagen) sobrepoem a casa
-    DrawRectangle(x, y, lado, lado, LIGHTGRAY);
 
     switch (simbolo) {
         case '#':
@@ -218,21 +215,51 @@ static void desenharCasa(char simbolo, int x, int y){
                 escreverNaCasa("S", x, y, WHITE);
             }
             break;
-        default:   // Piso
+        case 'P':
+            if (!desenharIcone(ICONE_JOGADOR, x, y, lado)) { 
+                DrawRectangle(x, y, lado, lado, MAGENTA);
+                escreverNaCasa("P", x, y, WHITE);
+            }
+            break;
+        default:
             break;
     }
 }
+
+// Desenha a casa no mapa, com o piso e o icone correspondente.
+static void desenharCasa(char simbolo, int x, int y){
+    int lado = TAM_CASA - 2;   // deixa uma linha entre as casas
+
+    // Piso em todas as casas; o icone(imagen) sobrepoem a casa
+    DrawRectangle(x, y, lado, lado, LIGHTGRAY);
+    desenharSimbolo(simbolo, x, y);
+}
+
+// Desenha a legenda dos simbolos do mapa, abaixo do painel de estado.
+static void desenharLegenda(Jogo *j, int yInicial){
+    // dois vetores paralelos: simbolos e descricoes
+    char simbolos[] = { 'P', 'C', 'R', 'A', 'E', 'S', '#'};
+    const char *descricoes[] = { "Jogador", "Cristal", "Energia", "Armadilha", "Evento Especial", "Saida", "Parede"};
+    int i, qtd = sizeof(simbolos), x = MARGEM, y = yInicial + 24, limite = larguraJanela(j) - MARGEM, larguraItem;
+    
+    escrever("Legenda:", x, yInicial, 16, COR_DICA);
+
+    for(i = 0; i < qtd; i++) {
+        larguraItem = TAM_CASA + 4 + larguraTexto(descricoes[i], 16);
+
+        if (x + larguraItem > limite) { // Se não couber, pula para a próxima linha
+            x = MARGEM;
+            y += TAM_CASA + 4;
+        }
+
+        desenharSimbolo(simbolos[i], x, y);
+        escrever(descricoes[i], x + TAM_CASA + 4, y + 6, 16, COR_DICA);
+        x = x + larguraItem + 20; // Espaço entre os itens da legenda
+    }
+}
+
 /* Desenha o mapa, o jogador por cima e o painel de estado.
  Nao chama BeginDrawing/EndDrawing e quem faz isso eh a main.*/
-
-// Função para indicar legenda do Jogo
-static int itemLegenda(Icone icone, const char *letra, const char *nome, int x, int y){
-    if(!desenharIcone(icone, x, y, 18)){
-        escrever(letra, x + 4, y, 16, COR_TEXTO); //Se não apresentar imagem mostra legenda de letras
-    }
-    escrever(nome, x + 22, y + 1, 16, COR_DICA);
-    return x + 22 + larguraTexto(nome, 16) + 16;
-}
 
 // Tela do Jogo
 void desenharJogo(Jogo *j){
@@ -251,25 +278,26 @@ void desenharJogo(Jogo *j){
     // O jogador POR CIMA, sem alterar a matriz
     x = xMapa + j->colunaJ * TAM_CASA;      // Calcula a posição do jogador 
     y = MARGEM + j->linhaJ * TAM_CASA;
-    if (!desenharIcone(ICONE_JOGADOR, x, y, TAM_CASA - 2)) {   // Desenha
-        DrawRectangle(x, y, TAM_CASA - 2, TAM_CASA - 2, MAGENTA);
-        escreverNaCasa("P", x, y, WHITE);
-    }
+    desenharSimbolo('P', x, y);
 
-    // Painel de estado abaixo do mapa
+    // Painel de estado (R7) abaixo do mapa
     yPainel = MARGEM + j->linhas * TAM_CASA + 10;
     escreverCentro(TextFormat("Energia: %d   Cristais: %d/%d   Turnos: %d",
                         j->energia, j->cristais, j->minimoCristais, j->turnos),
              yPainel, 20, COR_TEXTO);
     escrever(j->mensagem, MARGEM, yPainel + 26, 20, MAROON);
     escrever("Setas ou WASD: mover   Q: desistir", MARGEM, yPainel + 56, 16, COR_DICA);
-    x = MARGEM;
-    x = itemLegenda(ICONE_JOGADOR, "P", "Jogador", x, yPainel + 80); // Cada chamada desenha um item e
-    x = itemLegenda(ICONE_PAREDE,  "#", "Parede",  x, yPainel + 80); // devolve onde o proximo começa
-    x = itemLegenda(ICONE_CRISTAL, "C", "Cristal", x, yPainel + 80);
-    x = itemLegenda(ICONE_SAIDA,   "S", "Saida",   x, yPainel + 80);
-    x = MARGEM;
-    x = itemLegenda(ICONE_RECUPERACAO, "R", "+Energia",  x, yPainel + 104);
-    x = itemLegenda(ICONE_ARMADILHA,   "A", "Armadilha", x, yPainel + 104);
-    x = itemLegenda(ICONE_EVENTO,      "E", "Evento",    x, yPainel + 104);
+
+    // Legenda
+    desenharLegenda(j, yPainel + 80);
+}
+
+void centralizaJanela(Jogo *j) {
+    int monitorAtual = GetCurrentMonitor(); // Obtém o monitor atual
+    int larguraMonitor = GetMonitorWidth(monitorAtual); // Largura do monitor atual
+    int alturaMonitor = GetMonitorHeight(monitorAtual); // Altura do monitor atual
+    float monitorStartX = GetMonitorPosition(monitorAtual).x;  // Posição inicial do monitor no eixo X
+    float monitorStartY = GetMonitorPosition(monitorAtual).y;  // Posição inicial do monitor no eixo Y
+
+    SetWindowPosition((int)(monitorStartX + (larguraMonitor - larguraJanela(j)) / 2), (int)(monitorStartY + (alturaMonitor - alturaJanela(j)) / 2)); // Centraliza a janela na tela
 }

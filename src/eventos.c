@@ -2,10 +2,8 @@
 #include <stdio.h>
 #include "visual.h"
 #include "jogo.h"
-#include "som.h"
 
 /* Processa a casa atual do jogador, verificando se há um cristal, armadilha ou evento especial.*/
-
 void processarCasa(Jogo *j){
     char casa = (*j).mapa[(*j).linhaJ][(*j).colunaJ];
 
@@ -14,13 +12,11 @@ void processarCasa(Jogo *j){
             (*j).cristais++;
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Cristal coletado! (%d/%d)", (*j).cristais, (*j).minimoCristais);
-            tocarSom(SOM_CRISTAL);
             break;
         case 'R': // Recuperação
             (*j).energia += BONUS_RECUPERACAO; // Recupera o bônus de energia
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Fonte de energia encontrada! Energia atual: %d", (*j).energia);
-            tocarSom(SOM_RECUPERACAO);
             break;
         case 'A': // Armadilha
             if ((*j).energia - DANO_ARMADILHA < 0) { // Se a energia for menor que o dano, zera a energia, para evitar valores negativos
@@ -30,13 +26,11 @@ void processarCasa(Jogo *j){
             }
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Armadilha! Energia perdida. Energia atual: %d", (*j).energia);
-            tocarSom(SOM_ARMADILHA);
             break;
         case 'E': // Evento especial, faz a janela do jogo começar a se mover pela tela por 10 segundos
             iniciarEventoEspecial(j);
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
-            snprintf((*j).mensagem, TAM_MSG, "Evento especial encontrado!");
-            tocarSom(SOM_EVENTO);
+            snprintf((*j).mensagem, TAM_MSG, "Tremor! A janela fugiu do controle!");
             break;
     }
 }
@@ -58,11 +52,11 @@ void desenharFimDeJogo(Jogo *j, int resultado){
 
     // Resultado da partida
     if (resultado == VITORIA) {
-        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, COR_TITULO);
+        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, DARKGREEN);
     } else if (resultado == DERROTA) {
-        escreverCentro("DERROTA - sua energia acabou.", y, 28, COR_MENSAGEM);
+        escreverCentro("DERROTA - sua energia acabou.", y, 28, MAROON);
     } else {
-        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, COR_TEXTO);
+        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, DARKBLUE);
     }
 
     // Resumo
@@ -78,8 +72,14 @@ void desenharFimDeJogo(Jogo *j, int resultado){
 void iniciarEventoEspecial(Jogo *j) {
     SetWindowSize(larguraJanela(j), alturaJanela(j)); // Ajusta o tamanho da janela para o tamanho do jogo
 
+    if (j->eventoEspecialAtivo) {
+        j->inicioEventoEspecial = GetTime(); // Se o evento especial já estiver ativo, apenas reinicia o tempo
+        return;
+    }
     j->posicaoXJanela = GetWindowPosition().x; // Posição inicial da janela no eixo X
     j->posicaoYJanela = GetWindowPosition().y; // Posição inicial da janela no eixo Y
+    j->posicaoOriginalX = j->posicaoXJanela; // Guarda a posição original da janela no eixo X
+    j->posicaoOriginalY = j->posicaoYJanela; // Guarda a posição original da janela no eixo Y
     j->velocidadeX = VELOCIDADE_JANELA; // Velocidade de movimento da janela no eixo X
     j->velocidadeY = VELOCIDADE_JANELA; // Velocidade de movimento da janela no eixo Y
     j->inicioEventoEspecial = GetTime(); // Marca o tempo de início do evento especial
@@ -88,7 +88,7 @@ void iniciarEventoEspecial(Jogo *j) {
 
 void atualizarEventoEspecial(Jogo *j) {
     if (GetTime() - j->inicioEventoEspecial >= DURACAO_EVENTO) {
-        j->eventoEspecialAtivo = 0; // Para o evento especial após a duração definida
+        finalizarEventoEspecial(j);
         return;
     }
 
@@ -116,4 +116,12 @@ void atualizarEventoEspecial(Jogo *j) {
     }
 
     SetWindowPosition((int)j->posicaoXJanela, (int)j->posicaoYJanela); // Atualiza a posição da janela
+}
+
+void finalizarEventoEspecial(Jogo *j) {
+    if (!j->eventoEspecialAtivo) {
+        return; // Se o evento especial não estiver ativo, não faz nada
+    }
+    j->eventoEspecialAtivo = 0; // Desativa o evento especial
+    SetWindowPosition(j->posicaoOriginalX, j->posicaoOriginalY - 27); // Retorna a janela para a posição original, 27 é a altura da barra de título da janela, sem esse valor, a janela ficaria um pouco abaixo da posição original, pois a barra de título ocupa espaço na tela.
 }
