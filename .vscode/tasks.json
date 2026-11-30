@@ -14,6 +14,7 @@
                 "${workspaceFolder}/jogador.c",
                 "${workspaceFolder}/eventos.c",
                 "${workspaceFolder}/visual.c",
+                "${workspaceFolder}/som.c",
                 "-o",
                 "${workspaceFolder}/output/main.exe",
                 "-I",

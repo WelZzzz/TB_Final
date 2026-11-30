@@ -6,6 +6,7 @@
 #include "raylib.h"
 #include "visual.h"
 #include "jogo.h"
+#include "som.h"
 
 #define MAPA1 "mapa1.txt"
 
@@ -39,7 +40,8 @@ int main(void){
     InitWindow(larguraJanela(&jogo), alturaJanela(&jogo), "Expedicao na Ilha dos Algoritmos");
     SetTargetFPS(60);
     SetExitKey(KEY_NULL); // Desabilita a tecla de saída padrão (ESC)
-    carregarVisual(); // Inicializar fonte 
+    carregarVisual(); // Inicializa a fonte
+    carregarSons(); // Incializa os Sons
 
     // Loop principal do jogo
     while (!WindowShouldClose() && telaAtual != TELA_SAIR){
@@ -123,6 +125,7 @@ int main(void){
         EndDrawing();
     }
 
+    liberarSons(); // Fecha o som
     liberarVisual(); // Fecha a fonte
     CloseWindow(); // Fecha a janela e limpa recursos
     
@@ -176,18 +179,22 @@ void processarTurno(Jogo *j, int tecla, int *resultado){
         moverJogador(&j->linhaJ, &j->colunaJ, tecla);
         j->energia--; // Reduz a energia do jogador a cada movimento
         j->turnos++; // Incrementa o número de turnos
+        tocarSom(SOM_PASSO);
         processarCasa(j);
         //Define vitoria ou derrota
         if(chegouNaSaida(j) == VITORIA){
             *resultado = VITORIA;
+            tocarSom(SOM_VITORIA);
         }
         if ((*resultado) == EM_ANDAMENTO && j->energia<=0){
             *resultado = DERROTA;
+            tocarSom(SOM_DERROTA);
         }
     }
     // Se o movimento não for válido, atualiza a mensagem de erro
     else{
         strcpy(j->mensagem, "Movimento invalido!"); 
+        tocarSom(SOM_INVALIDO);
     }
 }
 

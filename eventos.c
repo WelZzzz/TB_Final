@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "visual.h"
 #include "jogo.h"
+#include "som.h"
 
 /* Processa a casa atual do jogador, verificando se há um cristal, armadilha ou evento especial.*/
 
@@ -13,11 +14,13 @@ void processarCasa(Jogo *j){
             (*j).cristais++;
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Cristal coletado! (%d/%d)", (*j).cristais, (*j).minimoCristais);
+            tocarSom(SOM_CRISTAL);
             break;
         case 'R': // Recuperação
             (*j).energia += BONUS_RECUPERACAO; // Recupera o bônus de energia
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Fonte de energia encontrada! Energia atual: %d", (*j).energia);
+            tocarSom(SOM_RECUPERACAO);
             break;
         case 'A': // Armadilha
             if ((*j).energia - DANO_ARMADILHA < 0) { // Se a energia for menor que o dano, zera a energia, para evitar valores negativos
@@ -27,11 +30,13 @@ void processarCasa(Jogo *j){
             }
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Armadilha! Energia perdida. Energia atual: %d", (*j).energia);
+            tocarSom(SOM_ARMADILHA);
             break;
         case 'E': // Evento especial, faz a janela do jogo começar a se mover pela tela por 10 segundos
             iniciarEventoEspecial(j);
             (*j).mapa[(*j).linhaJ][(*j).colunaJ] = '.'; // Remove o item do mapa
             snprintf((*j).mensagem, TAM_MSG, "Evento especial encontrado!");
+            tocarSom(SOM_EVENTO);
             break;
     }
 }
