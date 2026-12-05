@@ -71,8 +71,7 @@ int larguraTexto(const char *texto, int tamanho){
     return (int)MeasureTextEx(fonte, texto, (float)tamanho, espacamento(tamanho)).x;
 }
 
-// Configuração da fonte
-
+// Texto alinhado a esquerda
 void escrever(const char *texto, int x, int y, int tamanho, Color cor){
     Vector2 posicao = {(float)x, (float)y};
     DrawTextEx(fonte, texto, posicao, (float)tamanho, espacamento(tamanho), cor);

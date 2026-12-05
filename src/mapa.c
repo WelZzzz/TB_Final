@@ -115,43 +115,6 @@ int carregarMapa(const char *nomeArquivo, Jogo *j){
     return 1;
 }
 
-// Função movimento do jogador
-int movimentoValido(Jogo *j, int comando){
-    int novaLinha = (*j).linhaJ;
-    int novaColuna = (*j).colunaJ;
-
-    switch (comando) {
-        case KEY_W:
-        case KEY_UP:
-            novaLinha--;
-            break;
-        case KEY_S:
-        case KEY_DOWN:
-            novaLinha++;
-            break;
-        case KEY_A:
-        case KEY_LEFT:
-            novaColuna--;
-            break;
-        case KEY_D:
-        case KEY_RIGHT:
-            novaColuna++;
-            break;
-        default:
-            return 0; // Comando invalido
-    }
-
-    // Verifica se a nova posicao esta dentro dos limites do mapa
-    if (novaLinha >= 0 && novaLinha < (*j).linhas && novaColuna >= 0 && novaColuna < (*j).colunas) {
-        // Verifica se a nova posicao nao eh uma parede
-        if ((*j).mapa[novaLinha][novaColuna] != '#') {
-            return 1; // Movimento valido
-        }
-    }
-
-    return 0; // Movimento invalido
-}
-
 // Largura da janela calculada a partir do mapa.
 int larguraJanela(Jogo *j){
     int largura = MARGEM + j->colunas * TAM_CASA + MARGEM;
@@ -170,7 +133,7 @@ int alturaJanela(Jogo *j){
     return altura;
 }
 
-// Escreve um texto centralizado dentro de uma casa.
+// Escreve um texto centralizado dentro de uma casa. Utilizada caso o icone nao seja carregado.
 static void escreverNaCasa(const char *texto, int x, int y, Color cor){
     int largura = larguraTexto(texto, 20);
     escrever(texto, x + (TAM_CASA - largura) / 2, y + (TAM_CASA - 20) / 2, 20, cor);

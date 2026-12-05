@@ -46,17 +46,16 @@ typedef struct {
 /* mapa.c */
 void desenharJogo(Jogo *j);
 int carregarMapa(const char *nomeArquivo, Jogo *j); // 1 = ok, 0 = erro 
-int movimentoValido(Jogo *j, int comando);
 int larguraJanela(Jogo *j);
 int alturaJanela(Jogo *j);
 void centralizaJanela(Jogo *j);
 
 /* jogador.c */
 void moverJogador(int *linha, int *coluna, int comando);
+int movimentoValido(Jogo *j, int comando);
 
 /* eventos.c */
-void processarCasa(Jogo *j); // Cristal/evento; atualiza mensagem
-void desenharFimDeJogo(Jogo *j, int resultado);
+void processarCasa(Jogo *j);
 int chegouNaSaida(Jogo *j);
 void iniciarEventoEspecial(Jogo *j);
 void atualizarEventoEspecial(Jogo *j);

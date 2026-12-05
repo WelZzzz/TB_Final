@@ -20,6 +20,7 @@ typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_SELECAO_MAPA,TELA_JOGO, TELA_FIM,
 void showMainMenu(void);
 void showMapSelection(void);
 void showInstructions(void);
+void desenharFimDeJogo(Jogo *j, int resultado);
 void processarTurno(Jogo *j, int tecla, int *resultado);
 int novaPartida(Jogo *j);
 
@@ -191,6 +192,28 @@ void showInstructions(void) {
     escrever("Cada passo gasta 1 de energia.",      60, 275, 18, COR_TEXTO);
     escrever("Q durante o jogo: desistir",          60, 315, 18, COR_TEXTO);
     escreverCentro("Pressione M para voltar ao menu", 390, 18, COR_DICA);
+}
+
+void desenharFimDeJogo(Jogo *j, int resultado){
+    int y = MARGEM + 20;
+
+    // Resultado da partida
+    if (resultado == VITORIA) {
+        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, DARKGREEN);
+    } else if (resultado == DERROTA) {
+        escreverCentro("DERROTA - sua energia acabou.", y, 28, MAROON);
+    } else {
+        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, DARKBLUE);
+    }
+
+    // Resumo
+    escrever(TextFormat("Cristais: %d (min: %d)", (*j).cristais, (*j).minimoCristais),
+             MARGEM, y + 60, 20, COR_TEXTO);
+    escrever(TextFormat("Turnos: %d", (*j).turnos), MARGEM, y + 90, 20, COR_TEXTO);
+    escrever(TextFormat("Energia: %d", (*j).energia), MARGEM, y + 120, 20, COR_TEXTO);
+
+    // Menu
+    escrever("[R] Jogar novamente   [M]Menu Inicial    [Q] Sair", MARGEM, y + 180, 20, COR_DESTAQUE);
 }
 
 void processarTurno(Jogo *j, int tecla, int *resultado){

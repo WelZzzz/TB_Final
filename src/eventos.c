@@ -52,28 +52,6 @@ int chegouNaSaida(Jogo *j){
     return EM_ANDAMENTO; // Jogo continua
 }
 
-void desenharFimDeJogo(Jogo *j, int resultado){
-    int y = MARGEM + 20;
-
-    // Resultado da partida
-    if (resultado == VITORIA) {
-        escreverCentro("VITORIA! Voce escapou da ilha.", y, 28, DARKGREEN);
-    } else if (resultado == DERROTA) {
-        escreverCentro("DERROTA - sua energia acabou.", y, 28, MAROON);
-    } else {
-        escreverCentro("DESISTENCIA - voce abandonou a expedicao.", y, 24, DARKBLUE);
-    }
-
-    // Resumo
-    escrever(TextFormat("Cristais: %d (min: %d)", (*j).cristais, (*j).minimoCristais),
-             MARGEM, y + 60, 20, COR_TEXTO);
-    escrever(TextFormat("Turnos: %d", (*j).turnos), MARGEM, y + 90, 20, COR_TEXTO);
-    escrever(TextFormat("Energia: %d", (*j).energia), MARGEM, y + 120, 20, COR_TEXTO);
-
-    // Menu (as teclas R/Q sao tratadas no case TELA_FIM da main)
-    escrever("[R] Jogar novamente   [M]Menu Inicial    [Q] Sair", MARGEM, y + 180, 20, COR_DESTAQUE);
-}
-
 void iniciarEventoEspecial(Jogo *j) {
     SetWindowSize(larguraJanela(j), alturaJanela(j)); // Ajusta o tamanho da janela para o tamanho do jogo
 
