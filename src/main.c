@@ -19,9 +19,7 @@ typedef enum {TELA_MENU, TELA_INSTRUCOES, TELA_SELECAO_MAPA,TELA_JOGO, TELA_FIM,
 //Prototipos das funcoes
 void showMainMenu(void);
 void showMapSelection(void);
-void showFinalCredits(void);
 void showInstructions(void);
-void showGameOverScreen(void);
 void processarTurno(Jogo *j, int tecla, int *resultado);
 int novaPartida(Jogo *j);
 
@@ -68,7 +66,7 @@ int main(void){
                 break;
 
             case TELA_SELECAO_MAPA:
-                if (tecla == KEY_Q) {
+                if (tecla == KEY_M) {
                     telaAtual = TELA_MENU; // Volta para o menu
                 } else {
                     for (int i = 0; i < quantidadeMapas; i++){
@@ -179,15 +177,7 @@ void showMapSelection(void) {
         escreverCentro(TextFormat("%d. %s", i + 1, mapasTitulos[i]), 180 + i * 40, 24, COR_TEXTO);
     }
     escrever("Pressione o numero do mapa desejado", 40, 300, 20, COR_DICA);
-    escrever("ou Q para voltar ao menu...", 40, 320, 20, COR_DICA);
-}
-
-void showFinalCredits(void) {
-    escreverCentro("OBRIGADO POR JOGAR!", 80, 32, DARKGREEN);
-    escrever("Voce completou todos os niveis!", 40, 150, 22, COR_TEXTO);
-    escrever("Este jogo foi desenvolvido para fins educacionais.", 40, 210, 20, COR_TEXTO);
-    escrever("Programado por WelZzz e FabioRaupp323.", 40, 240, 20, COR_TEXTO);
-    escrever("Pressione qualquer tecla para voltar ao menu...", 40, 320, 20, COR_DICA);
+    escrever("ou M para voltar ao menu...", 40, 320, 20, COR_DICA);
 }
 
 void showInstructions(void) {
@@ -203,12 +193,6 @@ void showInstructions(void) {
     escreverCentro("Pressione M para voltar ao menu", 390, 18, COR_DICA);
 }
 
-void showGameOverScreen(void) {
-    escreverCentro("GAME OVER", 80, 32, COR_MENSAGEM);
-    escrever("Voce gastou toda a energia.", 40, 150, 22, COR_TEXTO);
-    escrever("Pressione qualquer tecla para continuar...", 40, 220, 20, COR_DICA);
-}
-
 void processarTurno(Jogo *j, int tecla, int *resultado){
     j->mensagem[0] = '\0'; // Limpa a mensagem
     // Verifica se o movimento é válido diminui energia e processa o turno
@@ -221,11 +205,9 @@ void processarTurno(Jogo *j, int tecla, int *resultado){
         //Define vitoria ou derrota
         if(chegouNaSaida(j) == VITORIA){
             *resultado = VITORIA;
-            tocarSom(SOM_VITORIA);
         }
         if ((*resultado) == EM_ANDAMENTO && j->energia<=0){
             *resultado = DERROTA;
-            tocarSom(SOM_DERROTA);
         }
     }
     // Se o movimento não for válido, atualiza a mensagem de erro
