@@ -29,8 +29,8 @@ O tamanho da janela é calculado de acordo com o tamanho do mapa selecionado, se
 | Menu inicial | `2` | vai para a tela "Como jogar" |
 | Menu inicial | `3` ou `Q` | encerra o programa |
 | Seleção de mapa | `1`, `2` (um número por mapa) | carrega o mapa daquele número e começa a partida |
-| Seleção de mapa | `Q` | volta ao menu inicial |
-| Como jogar | `Q` | volta ao menu inicial |
+| Seleção de mapa | `M` | volta ao menu inicial |
+| Como jogar | `M` | volta ao menu inicial |
 | Jogo | Setas ou `W` `A` `S` `D` | movimenta o jogador |
 | Jogo | `Q` |desiste: vai para a tela de fim com o resultado "desistência" |
 | Jogo | qualquer outra tecla | conta como movimento inválido: mostra a mensagem, sem gastar energia nem turno |
